@@ -122,4 +122,5 @@ Al soltar el botón, el robot se detiene. Detalle completo en [docs/03_MANUAL_DE
 
 ## Créditos y licencias
 
-Este proyecto se construye sobre trabajo de otras personas; ver [NOTICE.md](NOTICE.md).
+Este proyecto se construye sobre trabajo previo de Angel Garzón Sarzosa, Jhoan Simei Sarria y Martín Muñoz
+([maamunoz/AN5_workstation](https://github.com/maamunoz/AN5_workstation)), entre otros componentes; ver [NOTICE.md](NOTICE.md).

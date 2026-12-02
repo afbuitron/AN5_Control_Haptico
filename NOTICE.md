@@ -2,6 +2,7 @@
 
 | Componente | Origen | Licencia declarada |
 |---|---|---|
+| Scripts originales de la interfaz (los que llevan el encabezado «Autores») | Angel Garzón Sarzosa y Jhoan Simei Sarria, Universidad del Cauca | Sin licencia declarada |
 | Aplicación base (interfaz Unity, simulador del controlador, workspace inicial) | [maamunoz/AN5_workstation](https://github.com/maamunoz/AN5_workstation), grupo de la Universidad del Cauca | La parte Unity **no declara licencia**; `ros2_ws` se indica como Apache-2.0 |
 | Motor de cinemática inversa (adaptado en `FR5AnalyticIK.cs`) | [Juan-Sebastian-Silva/Robot-Quir-rgico-AN5-](https://github.com/Juan-Sebastian-Silva/Robot-Quir-rgico-AN5-) | Revisar en el repositorio de origen |
 | Driver `fr_ros2`, `frhal_msgs`, modelos del robot | Fair Innovation (Fairino) | Apache-2.0 |
