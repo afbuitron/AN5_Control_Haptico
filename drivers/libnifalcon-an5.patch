@@ -1,0 +1,192 @@
+diff --git a/src/comm/FalconCommLibUSB.cpp b/src/comm/FalconCommLibUSB.cpp
+index b153560..1073a5a 100644
+--- a/src/comm/FalconCommLibUSB.cpp
++++ b/src/comm/FalconCommLibUSB.cpp
+@@ -72,6 +72,14 @@ namespace libnifalcon
+ 		INIT_LOGGER("FalconCommLibUSB")
+ 	{
+ 		LOG_INFO("Constructing object");
++
++		// Initialize USB resources before any operation can use them.
++		m_tv = nullptr;
++		m_falconDevice = nullptr;
++		in_transfer = nullptr;
++		out_transfer = nullptr;
++		m_usbContext = nullptr;
++
+ 		m_tv = new timeval;
+ 		m_tv->tv_sec = 0;
+ 		m_tv->tv_usec = 100;
+@@ -240,6 +248,8 @@ namespace libnifalcon
+ 		}
+ 		m_isCommOpen = false;
+ 
++		reset();
++
+ 		if ((m_deviceErrorCode = libusb_release_interface(m_falconDevice, 0)) < 0)
+ 		{
+ 			m_errorCode = FALCON_COMM_DEVICE_ERROR;
+@@ -247,7 +257,6 @@ namespace libnifalcon
+ 			return false;
+ 		}
+ 
+-		reset();
+ 		libusb_close(m_falconDevice);
+ 		m_falconDevice = nullptr;
+ 		return true;
+@@ -316,7 +325,15 @@ namespace libnifalcon
+ 
+ 		libusb_fill_bulk_transfer(in_transfer, m_falconDevice, 0x02, buffer,
+ 								  size, FalconCommLibUSB::cb_in, this, 0);
+-		libusb_submit_transfer(in_transfer);
++		int submitResult = libusb_submit_transfer(in_transfer);
++		if (submitResult != LIBUSB_SUCCESS)
++		{
++			LOG_ERROR("Cannot submit outbound write transfer - Device error " << submitResult);
++			libusb_free_transfer(in_transfer);
++			in_transfer = nullptr;
++			m_errorCode = FALCON_COMM_DEVICE_ERROR;
++			return false;
++		}
+ 		m_isWriteAllocated = true;
+ 		m_hasBytesAvailable = false;
+ 		issueRead();
+@@ -512,7 +529,7 @@ namespace libnifalcon
+ 		}
+ 
+ 		//if((m_deviceErrorCode = ftdi_set_baudrate(&(m_falconDevice), 140000)) < 0) return false;
+-		if (m_deviceErrorCode = libusb_control_transfer(m_falconDevice, SIO_SET_BAUDRATE_REQUEST_TYPE, SIO_SET_BAUDRATE_REQUEST, 0x15, INTERFACE_ANY, NULL, 0, 1000) != 0)
++		if ((m_deviceErrorCode = libusb_control_transfer(m_falconDevice, SIO_SET_BAUDRATE_REQUEST_TYPE, SIO_SET_BAUDRATE_REQUEST, 0x15, INTERFACE_ANY, NULL, 0, 1000)) != 0)
+ 		{
+ 			LOG_ERROR("Cannot set baudrate for firmware load - Device error " << m_deviceErrorCode);
+ 			return false;
+@@ -557,12 +574,12 @@ namespace libnifalcon
+ 		}
+ 
+ 		m_errorCode = FALCON_COMM_DEVICE_ERROR;
+-		if (m_deviceErrorCode = libusb_control_transfer(m_falconDevice, 0x40, 0x09, 1, INTERFACE_ANY, NULL, 0, 1000) != 0)
++		if ((m_deviceErrorCode = libusb_control_transfer(m_falconDevice, 0x40, 0x09, 1, INTERFACE_ANY, NULL, 0, 1000)) != 0)
+ 		{
+ 			LOG_ERROR("Cannot set latency timers - Device error " << m_deviceErrorCode);
+ 			return false;
+ 		}
+-		if (m_deviceErrorCode = libusb_control_transfer(m_falconDevice, SIO_SET_BAUDRATE_REQUEST_TYPE, SIO_SET_BAUDRATE_REQUEST, 0x2, INTERFACE_ANY, NULL, 0, 0) != 0)
++		if ((m_deviceErrorCode = libusb_control_transfer(m_falconDevice, SIO_SET_BAUDRATE_REQUEST_TYPE, SIO_SET_BAUDRATE_REQUEST, 0x2, INTERFACE_ANY, NULL, 0, 0)) != 0)
+ 		{
+ 			LOG_ERROR("Cannot set baud rate - Device error " << m_deviceErrorCode);
+ 			return false;
+@@ -589,15 +606,34 @@ namespace libnifalcon
+ 
+ 	void FalconCommLibUSB::reset()
+ 	{
+-		if(m_isWriteAllocated)
++		// Request cancellation, but leave ownership and state updates to callbacks.
++		if (m_isWriteAllocated && in_transfer)
+ 		{
+-			libusb_cancel_transfer(in_transfer);
+-			setSent();
++			int result = libusb_cancel_transfer(in_transfer);
++			if (result != LIBUSB_SUCCESS && result != LIBUSB_ERROR_NOT_FOUND)
++			{
++				LOG_ERROR("Cannot cancel outbound transfer - Device error " << result);
++			}
+ 		}
+-		if(m_isReadAllocated)
++
++		if (m_isReadAllocated && out_transfer)
+ 		{
+-			libusb_cancel_transfer(out_transfer);
+-			setReceived();
++			int result = libusb_cancel_transfer(out_transfer);
++			if (result != LIBUSB_SUCCESS && result != LIBUSB_ERROR_NOT_FOUND)
++			{
++				LOG_ERROR("Cannot cancel inbound transfer - Device error " << result);
++			}
++		}
++
++		// Process USB events so cancellation callbacks can finish.
++		while (m_isWriteAllocated || m_isReadAllocated)
++		{
++			int result = libusb_handle_events_timeout(m_usbContext, m_tv);
++			if (result != LIBUSB_SUCCESS && result != LIBUSB_ERROR_INTERRUPTED)
++			{
++				LOG_ERROR("Error while waiting for USB transfers to finish - Device error " << result);
++				break;
++			}
+ 		}
+ 	}
+ 
+@@ -620,10 +656,19 @@ namespace libnifalcon
+ 			return;
+ 		}
+ 
+-        m_isReadAllocated = true;
+ 		libusb_fill_bulk_transfer(out_transfer, m_falconDevice, 0x81, output,
+ 								  64, FalconCommLibUSB::cb_out, this, 1000);
+-		libusb_submit_transfer(out_transfer);
++		int submitResult = libusb_submit_transfer(out_transfer);
++		if (submitResult != LIBUSB_SUCCESS)
++		{
++			LOG_ERROR("Cannot submit inbound read transfer - Device error " << submitResult);
++			libusb_free_transfer(out_transfer);
++			out_transfer = nullptr;
++			m_isReadAllocated = false;
++			m_errorCode = FALCON_COMM_DEVICE_ERROR;
++			return;
++		}
++		m_isReadAllocated = true;
+ 	}
+ 
+ 	void FalconCommLibUSB::setBytesAvailable(uint32_t b)
+@@ -639,27 +684,40 @@ namespace libnifalcon
+ 
+ 	void FalconCommLibUSB::cb_in(struct libusb_transfer *transfer)
+ 	{
+-		((FalconCommLibUSB*)transfer->user_data)->setSent();
++		FalconCommLibUSB* self =
++			static_cast<FalconCommLibUSB*>(transfer->user_data);
++
++		if (self->in_transfer == transfer)
++		{
++			self->in_transfer = nullptr;
++		}
++		self->setSent();
+ 		libusb_free_transfer(transfer);
+ 	}
+ 
+ 	void FalconCommLibUSB::cb_out(struct libusb_transfer *transfer)
+ 	{
+-		if(transfer->status == LIBUSB_TRANSFER_COMPLETED && transfer->actual_length >= 2)
++		FalconCommLibUSB* self =
++			static_cast<FalconCommLibUSB*>(transfer->user_data);
++
++		if (transfer->status == LIBUSB_TRANSFER_COMPLETED &&
++			transfer->actual_length >= 2)
+ 		{
+-			((FalconCommLibUSB*)transfer->user_data)->setBytesAvailable(transfer->actual_length);
+-			((FalconCommLibUSB*)transfer->user_data)->setHasBytesAvailable(true);
+-			((FalconCommLibUSB*)transfer->user_data)->setReceived();
++			self->setBytesAvailable(transfer->actual_length);
++			self->setHasBytesAvailable(true);
+ 		}
+ 		else
+ 		{
+-			// We can't assume 0 bytes back = disconnected on linux, as it causes massive problems
+-			// with other applications (mainly Pd). So, just set that we got nothing back and try to figure out
+-			// some other way to detect unplugs
+-			((FalconCommLibUSB*)transfer->user_data)->setBytesAvailable(0);
+-			((FalconCommLibUSB*)transfer->user_data)->setHasBytesAvailable(false);
+-			((FalconCommLibUSB*)transfer->user_data)->setReceived();
++			// A failed or empty read does not necessarily mean disconnection.
++			self->setBytesAvailable(0);
++			self->setHasBytesAvailable(false);
++		}
++
++		if (self->out_transfer == transfer)
++		{
++			self->out_transfer = nullptr;
+ 		}
++		self->setReceived();
+ 		libusb_free_transfer(transfer);
+ 	}
+ 
