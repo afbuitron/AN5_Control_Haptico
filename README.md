@@ -5,7 +5,7 @@ con la interfaz háptica **Novint Falcon** (3 GDL), usando **ROS 2 Jazzy** y **U
 
 Trabajo de grado de Ingeniería Electrónica y Telecomunicaciones — Universidad del Cauca (FIET), 2026.
 **Autores:** Fabio Andrés Valencia Martínez y Andrés Felipe Buitrón Samboni.
-**Director:** PhD. Hermes Fabián Vargas Rosero.
+**Director:** PhD. Hermes Fabián Vargas Rosero. **Codirector:** PhD. Oscar Andrés Vivas Albán.
 
 | Robot y pinza | Estación del operador |
 |---|---|
