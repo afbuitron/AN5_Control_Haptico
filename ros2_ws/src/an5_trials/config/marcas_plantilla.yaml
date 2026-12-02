@@ -1,0 +1,18 @@
+# Marcas de la tarea de pick and place, en el marco de la BASE del AN5 (mm), tal
+# como las reporta el robot en /current_cartesian_position.
+# NO editar a mano: llevar la punta encima de cada marca y ejecutar
+#   ros2 run an5_trials registrar_marca O1
+# La copia de trabajo vive en ~/an5_pruebas/marcas.yaml (se crea sola).
+# Los valores de abajo son solo un ejemplo dentro de la caja de seguridad.
+marcas:
+  O1: [-120.0, 380.0, 260.0]
+  O2: [0.0, 380.0, 260.0]
+  O3: [120.0, 380.0, 260.0]
+  D1: [-120.0, 540.0, 260.0]
+  D2: [0.0, 540.0, 260.0]
+  D3: [120.0, 540.0, 260.0]
+# Pares origen->destino del protocolo (orden de presentacion por defecto).
+pares:
+  - [O1, D3]
+  - [O2, D2]
+  - [O3, D1]

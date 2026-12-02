@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>an5_trials</name>
+  <version>1.0.0</version>
+  <description>Pruebas experimentales de pick and place del AN5: registro de intentos, metricas y cuestionarios (SUS, NASA-TLX).</description>
+  <maintainer email="360355132+afbuitron@users.noreply.github.com">AN5 - Unicauca</maintainer>
+  <license>BSD-3-Clause</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-matplotlib</exec_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

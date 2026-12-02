@@ -1,0 +1,15 @@
+# Parametros de an5_falcon/falcon_node (los mismos valores que usaba Unity en
+# FalconCartesianController para el centrado del mango).
+falcon_node:
+  ros__parameters:
+    publish_rate_hz: 125.0          # Unity va a ~30 fps: 125 Hz sobra y no carga rosbridge
+    center_hold_enabled: true
+    center_stiffness_n_per_m: 80.0
+    center_damping_ns_per_m: 4.0
+    center_max_force_n: 6.0
+    center_gravity_comp_n: 0.0
+    force_limit_n: 10.0
+    init_retry_s: 2.0
+    stale_warn_s: 10.0
+    calibration_file: "~/.config/an5/falcon_calibration.yaml"
+    default_center_mm: [0.0, 0.0, 110.0]

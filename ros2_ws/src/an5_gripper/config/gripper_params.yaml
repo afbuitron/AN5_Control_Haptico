@@ -1,0 +1,13 @@
+# Pinza Hitbot EFG-FS (E/S digital) en una salida del AN5. Mismo mapa que usaba
+# Unity en HitbotGripperController (verificado en el AN5 el 2026-11-05).
+gripper_node:
+  ros__parameters:
+    robot_ip: "192.168.58.2"
+    modbus_port: 502
+    unit_id: 1
+    coil_address: 316          # 316 = Tool DO0, 317 = Tool DO1, 300+n = DOn de la caja
+    active_signal_opens: true  # EFG-FS: senal activa = ABRE
+    timeout_s: 0.3
+    keepalive_s: 1.0           # lectura periodica: mantiene la conexion y el estado real
+    send_retry_window_s: 1.0
+    min_toggle_interval_s: 0.2

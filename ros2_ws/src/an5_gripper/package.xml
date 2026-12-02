@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>an5_gripper</name>
+  <version>1.0.0</version>
+  <description>Control de la pinza Hitbot EFG-FS del AN5 en ROS 2 (Modbus TCP al controlador Fairino).</description>
+  <maintainer email="360355132+afbuitron@users.noreply.github.com">AN5 - Unicauca</maintainer>
+  <license>BSD-3-Clause</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

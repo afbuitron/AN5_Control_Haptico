@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>an5_falcon</name>
+  <version>1.0.0</version>
+  <description>Adquisicion del Novint Falcon en ROS 2 para la teleoperacion del AN5: posicion, botones, fuerza, centrado del mango y calibracion.</description>
+  <maintainer email="360355132+afbuitron@users.noreply.github.com">AN5 - Unicauca</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>libusb-1.0-dev</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
