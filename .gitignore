@@ -1,0 +1,31 @@
+# ROS 2
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+__pycache__/
+*.pyc
+*.egg-info/
+# Unity
+AN5_workstation/[Ll]ibrary/
+AN5_workstation/[Tt]emp/
+AN5_workstation/[Oo]bj/
+AN5_workstation/[Bb]uild/
+AN5_workstation/[Bb]uilds/
+AN5_workstation/[Ll]ogs/
+AN5_workstation/[Uu]ser[Ss]ettings/
+AN5_workstation/Recordings/
+AN5_workstation/recordings/
+*.csproj
+*.sln
+*.slnx
+.vs/
+.vscode/
+.idea/
+.claude/
+.mcp.json
+mono_crash.*
+# Datos locales
+datos/
+*.log
+*.bak*
+*.backup*
